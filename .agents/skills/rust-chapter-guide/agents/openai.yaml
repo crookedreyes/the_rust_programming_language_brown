@@ -1,0 +1,4 @@
+interface:
+  display_name: "Rust Chapter Guide"
+  short_description: "Build interactive Brown Rust lessons and track concepts"
+  default_prompt: "Use $rust-chapter-guide to explain this chapter in the Chapter 02 format and show what is new since the previous chapter."

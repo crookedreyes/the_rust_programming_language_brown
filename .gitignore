@@ -1,0 +1,23 @@
+# Cargo build output in any chapter
+target/
+
+# Rustfmt backups, compiler diagnostics, and profiling data
+*.rs.bk
+rustc-ice-*.txt
+*.profraw
+*.profdata
+*.pdb
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Editor and OS files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
