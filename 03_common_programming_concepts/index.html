@@ -1,0 +1,898 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Common Programming Concepts · Rust Notes</title>
+<style>
+:root {
+  --ink:#1b2231; --muted:#586477; --line:#dce1e8; --accent:#ba400e;
+  --orange:#ff7b3d; --tint:#fff2e9; --night:#191f2c;
+  --mono:"Cascadia Code",Consolas,"Liberation Mono",monospace;
+}
+* {box-sizing:border-box}
+body {margin:0; background:#f6f8fb; color:var(--ink); font:1rem/1.55 "Inter","Segoe UI",Arial,sans-serif}
+button,input,select {font:inherit; color:inherit}
+button,select,summary {cursor:pointer}
+button,a {touch-action:manipulation}
+button {background:none; border:0; padding:0}
+button:disabled {cursor:default; opacity:.45}
+:focus-visible {outline:3px solid #498add; outline-offset:3px}
+a {color:var(--accent); text-underline-offset:3px}
+[hidden]{display:none!important}
+h1,h2,h3,p {margin:0}
+h1,h2,h3 {line-height:1.16; letter-spacing:-.035em}
+h1 {font-size:clamp(2.35rem,4vw,3.45rem)}
+h2 {font-size:1.8rem}
+h3 {font-size:1.14rem}
+code,pre,kbd,.mono {font-family:var(--mono)}
+code {font-size:.93em; background:#eef1f5; padding:.1em .27em; border-radius:4px; color:#303a50; overflow-wrap:anywhere}
+.wrap {width:min(1232px,92%); margin:auto}
+.row,nav,.brand,.tools,.actions,.pills,nav a,.btn {display:flex; align-items:center; gap:12px}
+.between,.actions {justify-content:space-between}
+header {background:white; border-bottom:1px solid var(--line)}
+header .wrap {min-height:72px}
+.brand {font-size:1.24rem; font-weight:750; letter-spacing:-.035em; gap:10px}
+.brand svg {color:#e45417}
+.chapter {border-left:1px solid var(--line); padding-left:18px; margin-left:7px; font-size:.94rem; font-weight:500; color:var(--muted); letter-spacing:0}
+nav {align-self:stretch; gap:28px}
+nav a {font-size:.96rem; font-weight:600; color:var(--muted); text-decoration:none; gap:8px; border-block:3px solid transparent}
+nav a[aria-current] {border-bottom-color:#ef6827; color:var(--accent)}
+nav a:hover, summary:hover {color:var(--accent)}
+.icon {width:19px; height:19px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+.hero {padding:34px 0 32px; position:relative}
+.hero p {color:var(--muted); margin-top:10px; font-size:1.075rem}
+.art {width:245px; flex:none; margin-right:4%; background:radial-gradient(#cdd5df 1px, transparent 1.4px) 0 0/14px 14px; mask-image:linear-gradient(to right,transparent,#000 17%,#000 83%,transparent)}
+.art svg {display:block; width:100%}
+.panel {background:white; border:1px solid var(--line); border-radius:16px; box-shadow:0 4px 14px #15294306; overflow:hidden; min-width:0}
+.split {display:grid; grid-template-columns:1.14fr 1fr; gap:22px; align-items:stretch}
+.editor {display:flex; flex-direction:column; background:var(--night); color:#e4e9f4; border-color:#171d28}
+.tools {justify-content:space-between; padding:14px 22px; border-bottom:1px solid #384050; background:#222a39; font: .92rem var(--mono)}
+.tools .icon {color:var(--orange)}
+#copy {font: .9rem Arial,sans-serif; color:#dce3ee; gap:7px; padding:4px}
+#copy .icon {color:inherit; width:16px}
+#copy:hover {color:white}
+#editor {position:relative; overflow:auto; height:clamp(500px,57vh,650px); flex:1 1 auto; scrollbar-color:#515b70 var(--night); padding:14px 0}
+.line {display:block; position:relative; text-align:left; border-left:3px solid transparent; font: .91rem/1.85 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere; padding:0 12px 0 3.85em; width:100%}
+.line::before {position:absolute; left:0; width:2.3em; text-align:right; content:attr(data-n); color:#909bb0}
+.line:hover {background:#2a3344}
+.line.on {background:#ff88451c; border-left-color:var(--orange)}
+.on::before {color:#ffac77}
+.line:focus-visible {outline-offset:-3px}
+.kw {color:#d7a2fa}
+.ty {color:#ffd388}
+.str {color:#a8e2b3}
+.call {color:#8accff}
+.num {color:#ffab87}
+.lesson,.pad {padding:clamp(22px,2.55vw,38px)}
+.lesson {display:flex; flex-direction:column}
+.eyebrow {font:bold .84rem/1.5 var(--mono); letter-spacing:.075em; color:var(--accent); text-transform:uppercase}
+.menu {position:relative; color:var(--muted); font-weight:600; font-size:.9rem}
+.menu select {position:absolute; inset:0; opacity:0; width:100%}
+.menu:focus-within {outline:2px solid #498add}
+#progress {display:flex; gap:6px; margin:10px 0 18px}
+#progress button {flex:1; padding:7px 0}
+#progress button::before {content:""; display:block; background:#e6eaf0; height:5px; border-radius:4px}
+#progress .filled::before,#progress button:hover::before {background:#f16b29}
+.prose {color:#414d60}
+.prose h2,.prose h3 {color:var(--ink)}
+.prose p,.prose ul {margin:14px 0}
+.prose li+li {margin-top:9px}
+.prose ul {padding-left:1.2em}
+.prose strong {color:var(--ink)}
+.prose pre {padding:15px; background:var(--night); color:#eff2fa; font-size:.93rem; border-radius:9px; white-space:pre-wrap; overflow-wrap:anywhere}
+.pills {gap:8px; flex-wrap:wrap}
+.pills button,.btn,.choice {border:1px solid #cfd6e0; background:white; border-radius:9px; padding:9px 16px; font-weight:600; font-size:.94rem}
+.pills button {font:600 .9rem var(--mono); padding:8px 13px}
+.pills button[aria-pressed=true] {background:var(--tint); color:var(--accent); border-color:#f18957}
+.btn:not(:disabled):hover,.pills button:hover,.choice:hover {border-color:var(--accent); color:var(--accent)}
+.primary {background:#c84710; color:white; border-color:#c84710}
+.primary:not(:disabled):hover {background:#a83808; color:white}
+.example {margin:21px 0 17px; padding:18px; background:#f6f8fb; border:1px solid #e2e7ed; border-radius:11px}
+.example p:last-child,details p:last-child {margin-bottom:0}
+.example h3 {margin-bottom:14px}
+.example pre {padding:0; color:#87330e; background:none; margin:15px 0 8px; font-weight:bold}
+.example .pills {margin-bottom:10px}
+details {margin:18px 0}
+.concepts {grid-column:1/-1; padding:16px 22px; margin:0}
+.concepts button {color:var(--accent); text-decoration:underline; text-underline-offset:3px}
+summary {font-weight:600; color:#37455c}
+.actions {margin-top:auto; padding-top:22px; border-top:1px solid var(--line)}
+footer {padding:24px 0 36px; color:var(--muted); font-size:.91rem}
+footer a {color:inherit}
+input {width:100%; padding:10px 12px; font-family:var(--mono); background:white; border:1px solid #aeb9c9; border-radius:8px; margin-top:5px}
+label {font-size:.93rem; font-weight:bold}
+form .row {align-items:start; margin:24px 0 16px}
+form label {flex:1; min-width:0}
+form .btn {margin-bottom:20px}
+#trace {padding:0; list-style:none; margin:10px 0 0}
+#trace li {padding:13px 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere}
+#trace li:last-child {border-bottom:0}
+#trace code {display:block; background:transparent; color:#983809; padding:0; margin-top:3px; white-space:pre-wrap}
+#terminal {background:var(--night); color:#b3eab8; padding:18px; border-radius:10px; font: .94rem/1.7 var(--mono); white-space:pre-wrap}
+#quiz {max-width:820px; margin:auto}
+#quiz h2 {margin:20px 0; font-size:1.55rem}
+.choice {display:block; width:100%; text-align:left; margin:10px 0; font-size:1rem; font-weight:500; padding:14px}
+.choice[aria-pressed=true] {background:#fff1eb; border-color:#ce521d}
+.choice.correct[aria-pressed=true] {background:#e5f7ed; border-color:#237b50; color:#135636}
+#feedback {margin:20px 0; color:#475266}
+@media(max-width:1080px) {
+  .wrap {width:94%}
+  .split {gap:15px; grid-template-columns:1fr 1fr}
+  .line {font-size:.85rem}
+  .hero {padding:26px 0}
+  .art {margin:0; width:185px}
+}
+@media(max-width:850px) {
+  .wrap {width:min(680px,92%)}
+  header .wrap {flex-direction:column; padding-top:15px; gap:8px}
+  nav {justify-content:space-between; gap:5px}
+  nav a {padding:10px 0; font-size:.91rem; gap:5px}
+  .split {grid-template-columns:100%}
+  #editor {height:clamp(190px,29vh,300px)}
+  .hero {padding:23px 0}
+  .hero p {font-size:1rem}
+  .art {width:140px}
+  .tools {padding:9px 15px}
+  footer {flex-wrap:wrap}
+}
+@media(max-width:560px) {
+  h1 {font-size:1.85rem; max-width:70%}
+  h2 {font-size:1.45rem}
+  .hero p {font-size:.96rem}
+  .art {position:absolute; top:24px; right:0; width:29%}
+  .lesson,.pad {padding:19px}
+  .example {padding:13px}
+  .pills {gap:6px}
+  .pills button {padding:8px 10px}
+  nav a .icon {display:none}
+  .line::before {width:2em}
+  .line {font-size:.82rem; padding-left:3em; padding-right:8px}
+  .actions .btn {padding:9px 12px}
+}
+.tools {flex-wrap:wrap; gap:5px}
+#file {max-width:100%; color:#fff; background:#222a39; padding:6px 0; border:0; font-weight:bold}
+#path {font:.81rem/1.5 var(--mono); color:#b7c6dc; padding:15px 22px 0; overflow-wrap:anywhere}
+#editor {height:auto; flex:0 0 auto; padding:15px 0 22px}
+#diagram {margin:auto 22px 23px; padding-top:17px; border-top:1px solid #3a4356; color:#d3daea; font-size:.94rem}
+#diagram h3 {font:600 .78rem/1.5 var(--mono); color:#ffad7d; letter-spacing:.08em; text-transform:uppercase; margin-bottom:10px}
+#diagram p {margin-top:10px}
+#diagram code {background:none; color:#ffd397; padding:0}
+.scope {border:1px solid #505c74; padding:10px 14px; border-radius:9px; font: .9rem/1.5 var(--mono); color:#aebcd3}
+.scope .scope {margin:8px 0 0 17px}
+.scope.active {color:#fff; border-color:#ff8e56; background:#ff884510}
+.cells {display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin:8px 0}
+.cells b {font:600 .9rem var(--mono); width:6.3em}
+.cell {font:1rem/1.6 var(--mono); display:grid; text-align:center; min-width:2.45em; padding:3px 7px; border:1px solid #505c74; border-radius:7px}
+.cell small {font-size:.75rem; opacity:.78}
+.cell.active {background:#ff884520; border-color:#ff8e56; color:#ffbd96}
+#slots .cell {border-color:#bdc7d7}
+#slots .cell.active {color:var(--accent); border-color:var(--accent); background:var(--tint)}
+#experiment {width:100%; padding:10px; border:1px solid #aeb9c9; background:white; border-radius:8px; margin:6px 0 12px}
+#preview {margin:10px 0 16px}
+#samples {margin:10px 0 18px}
+#terminal {overflow-wrap:anywhere}
+#terminal.stopped {color:#ffc09c}
+#trace {margin-bottom:18px}
+#sample:empty {display:none}
+#options button {overflow-wrap:anywhere; max-width:100%}
+footer {flex-wrap:wrap; overflow-wrap:anywhere}
+@media(max-width:850px) {
+  #diagram {margin:0 15px 15px; padding-top:10px}
+  #path {padding:10px 15px 0}
+  #editor {max-height:310px; padding:10px 0}
+  .scope {padding:5px 9px}
+  #diagram p {font-size:.86rem}
+}
+@media(max-width:560px) {
+  #file {font-size:.84rem}
+  .hero h1 {font-size:clamp(1.45rem,6.8vw,1.85rem)}
+  .cell {min-width:2em; padding:2px 5px; font-size:.9rem}
+  .cells {gap:4px}
+  .cells b {width:5.5em; font-size:.8rem}
+  .tools {padding:8px 12px}
+  .tools .row {gap:5px}
+  #copy {font-size:.82rem}
+  .actions {flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+  <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M5 4v16l15-8Z"/></symbol>
+  <symbol id="quizIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.85Q12 12 12 14m0 3h.01"/></symbol>
+  <symbol id="copyIcon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+</svg>
+<header>
+  <div class="wrap row between">
+    <div class="brand"><svg class="icon" style="width:30px;height:30px;stroke-width:2"><use href="#book"/></svg>Rust Notes <span class="chapter">Chapter 03</span></div>
+    <nav aria-label="Chapter sections">
+      <a href="#walkthrough"><svg class="icon"><use href="#code"/></svg>Walkthrough</a>
+      <a href="#playground"><svg class="icon"><use href="#play"/></svg>Playground</a>
+      <a href="#quiz"><svg class="icon"><use href="#quizIcon"/></svg>Quick quiz</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="hero row between">
+    <div><h1>Common Programming Concepts</h1><p id="subtitle">Sections 3.1–3.2 through Invalid Array Element Access. Select a line or follow the steps.</p></div>
+    <div class="art" aria-hidden="true">
+      <svg viewBox="0 0 88 40" shape-rendering="crispEdges">
+        <path fill="#d9e1ec" d="M23 36h40v2H23z"/>
+        <g fill="#ff702e">
+          <path d="M29 19h4v-3h5v-2h10v2h5v3h4v4h3v7h-4v3H30v-3h-4v-7h3Z"/>
+          <path id="claw" d="M28 25h-6v-4h-4v-3h-2v-7h3V8h3v7h4v-5h3v3h2v6h-3v2h-3v2h3Z"/>
+          <use href="#claw" transform="translate(86) scale(-1 1)"/>
+          <path id="leg" d="M28 26h-6v2h-3v5h3v-3h6v2h-3v4h3v-2h4v-3h2v5h3v-5h-9Z"/>
+          <use href="#leg" transform="translate(86) scale(-1 1)"/>
+        </g>
+        <path fill="#db461c" d="M30 31h26v2H30zM26 27h3v3h-3zM57 27h3v3h-3zM18 18h10v2H18zM58 18h10v2H58z"/>
+        <path fill="#ffac65" d="M34 17h5v2h-5zM39 15h8v2h-8zM17 12h2v4h-2zM66 11h2v4h-2z"/>
+        <path fill="#242332" d="M35 21h4v6h-4zM47 21h4v6h-4zM40 27h2v1h2v-1h2v2h-1v1h-4v-1h-1z"/>
+        <path fill="white" d="M36 21h2v2h-2zM48 21h2v2h-2z"/>
+        <path fill="#ffbaa5" d="M31 27h4v2h-4zM51 27h4v2h-4z"/>
+        <path fill="#303643" d="M42 1h6v1h2v5h-2v1h-2v2h-3V6h4V3h-4v2h-3V2h2zM43 11h3v2h-3z" transform="translate(-2 0)"/>
+        <path fill="#ffad35" d="M11 19h1v3h3v1h-3v3h-1v-3H8v-1h3zM74 5h1v3h3v1h-3v3h-1V9h-3V8h3z"/>
+        <path fill="#ed6c35" d="M30 2h1v2h2v1h-2v2h-1V5h-2V4h2zM75 26h1v2h2v1h-2v2h-1v-2h-2v-1h2z"/>
+      </svg>
+    </div>
+  </div>
+  <section id="walkthrough" class="split" aria-label="Code walkthrough">
+    <div class="panel editor">
+      <div class="tools">
+        <label class="row"><svg class="icon"><use href="#code"/></svg>
+          <select id="file" aria-label="Choose a Rust example">
+            <option value="shadowing">1 · Shadowing</option>
+            <option value="scalars">2 · Scalar types</option>
+            <option value="arrays">3 · Tuples and arrays</option>
+            <option value="indexing">4 · Invalid access</option>
+          </select>
+        </label>
+        <button class="row" id="copy"><svg class="icon"><use href="#copyIcon"/></svg><span>Copy code</span></button>
+      </div>
+      <div id="path"></div>
+      <div id="editor" tabindex="0" aria-label="Rust source. Select any nonempty line for its explanation."><div id="lines"></div></div>
+      <div id="diagram"></div>
+    </div>
+    <article class="panel lesson">
+      <div class="row between">
+        <span id="step" class="eyebrow"></span>
+        <label class="row menu">All steps <svg class="icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg><select id="jump" aria-label="Go to step"></select></label>
+      </div>
+      <div id="progress"></div>
+      <div id="notes" class="prose" aria-live="polite"></div>
+      <div class="actions"><button id="prev" class="btn">Previous</button><button id="next" class="btn primary">Next step</button></div>
+    </article>
+    <details class="panel prose concepts">
+      <summary>What’s new in Chapter 03 so far?</summary>
+      <p>Compare with <a href="../02_programming_a_guessing_game/CONCEPTS.md">Chapter 02</a>. This guide stops at the end of section 3.2.</p>
+      <p><strong>New.</strong> Use <button data-step="5">constants</button>, distinguish <button data-step="6">numeric operations</button> and <button data-step="7">other scalars</button>, then read <button data-step="8">tuples and arrays</button>. Test the <button data-step="13" data-option="1">first invalid index</button>.</p>
+      <p><strong>Deepened.</strong> The game reused the name <code>guess</code>. Follow <button data-step="2">two bindings named x</button>, try <button data-step="3">assignment without mut</button> and use a <button data-step="9">pattern to unpack a tuple</button>. See how <button data-step="12">usize</button> guides parsing.</p>
+      <p><strong>Review.</strong> Find <button data-step="4">formatted printing</button> and <button data-step="11">a mutable input buffer</button> in the examples.</p>
+      <a href="CONCEPTS.md">Full concept record</a> · <a href="https://rust-book.cs.brown.edu/ch03-01-variables-and-mutability.html">Variables and Mutability</a> · <a href="https://rust-book.cs.brown.edu/ch03-02-data-types.html">Data Types</a>
+    </details>
+  </section>
+  <section id="playground" class="split" hidden aria-label="Rust simulation">
+    <div class="panel pad prose">
+      <h2>Predict the result</h2>
+      <p>This browser simulation models a few Rust statements. It assumes a successful read and a 64-bit target. It skips warnings and shortens errors. It doesn’t compile code.</p>
+      <form id="trial">
+        <label for="experiment">Experiment</label>
+        <select id="experiment">
+          <option value="input">Index from input · five elements</option>
+          <option value="local">Index from input · local tuple variant</option>
+          <option value="literal">Fixed index · local tuple variant</option>
+          <option value="scope">Inner binding · shadowing variants</option>
+        </select>
+        <pre id="preview"></pre>
+        <label id="inputLabel">Index text<input id="index" type="text" value="4" maxlength="100" autocomplete="off" spellcheck="false"></label>
+        <div class="pills" id="samples"></div>
+        <button class="btn primary">Trace the code</button>
+      </form>
+      <h3>Result</h3>
+      <pre id="terminal"></pre>
+    </div>
+    <div class="panel pad prose" aria-live="polite">
+      <h2>Follow the value</h2>
+      <div id="slots"></div>
+      <ol id="trace"></ol>
+      <button class="btn" id="review">Review step</button>
+    </div>
+  </section>
+  <section id="quiz" class="panel pad" hidden aria-label="Quick quiz">
+    <div class="row between"><span class="eyebrow" id="count"></span><button class="btn" id="restart">Restart quiz</button></div>
+    <div aria-live="polite"><h2 id="question"></h2><div id="answers"></div><p id="feedback"></p></div>
+    <div class="actions"><button class="btn" id="revisit">Review step</button><button id="advance" class="btn primary">Next question</button></div>
+  </section>
+  <noscript>Please enable JavaScript to use the walkthrough, playground and quiz.</noscript>
+</main>
+<footer class="wrap row between">
+  <span>Shadowing · <a href="shadowing/src/main.rs">main.rs</a> · <a href="shadowing/Cargo.toml">Cargo.toml</a></span>
+  <span>Invalid array element access · <a href="invalid_array_element_access/src/main.rs">main.rs</a> · <a href="invalid_array_element_access/Cargo.toml">Cargo.toml</a></span>
+  <a href="https://rust-book.cs.brown.edu/ch03-00-common-programming-concepts.html">Chapter 03 · Brown</a>
+</footer>
+<script type="text/plain" id="shadowing">fn main() {
+    let mut x: u32 = 1;
+    {
+        let mut x = x;
+        x += 2;
+    }
+    println!("{x}");
+}
+</script>
+<script type="text/plain" id="scalars">const MINUTES: u32 = 2 * 60;
+
+fn main() {
+    let whole = 7 / 2;
+    let fraction = 7.0 / 2.0;
+    let odd: bool = 7 % 2 == 1;
+    let mark: char = '★';
+    println!("{mark} {whole} {fraction} {odd} {MINUTES}");
+}
+</script>
+<script type="text/plain" id="arrays">fn main() {
+  let t = ([1; 2], [3; 4]);
+  let (a, b) = t;
+  println!("{}", a[0] + t.1[0]); 
+}
+</script>
+<script type="text/plain" id="indexing">use std::io;
+
+fn main() {
+    let values = [1, 2, 3, 4, 5];
+    let mut text = String::new();
+    io::stdin().read_line(&mut text).expect("Read failed");
+    let i: usize = text.trim().parse().expect("Invalid index");
+    let value = values[i];
+    println!("{value}");
+}
+</script>
+<script>
+"use strict";
+const get = id => document.getElementById(id);
+const paths = {
+  shadowing: "shadowing/src/main.rs",
+  scalars: "Teaching example · Constants and scalar types",
+  arrays: "invalid_array_element_access/src/main.rs",
+  indexing: "Teaching example · Adapted from Brown §3.2"
+};
+
+function scopes(outer, inner, active) {
+  return `<h3>Scope at the highlighted lines</h3>
+    <div class="scope ${active==="outer" ? "active" : ""}">Outer x · ${outer}
+      <div class="scope ${active==="inner" ? "active" : ""}">Inner x · ${inner}</div>
+    </div>`;
+}
+function cells(label, values, selected) {
+  return '<div class="cells"><b>'+label+'</b>'+values.map((value,i) =>
+    '<span class="cell'+(selected===i ? ' active' : '')+'"><small>['+i+']</small>'+value+'</span>'
+  ).join("")+'</div>';
+}
+const tuple = "<h3>Tuple fields and array indexes</h3>"+cells("t.0",[1,1])+cells("t.1",[3,3,3,3]);
+const values = [1,2,3,4,5];
+const positions = "<h3>Index above · value below</h3>"+cells("values",values);
+const lessons = [
+  {
+    file:"shadowing", lines:[1,2], title:"Which x will print?",
+    intro:`<p>Start with your <code>shadowing</code> project. There are two lines that say <code>let mut x</code>, but only one print. Predict the last line of output before stepping inside the braces.</p>
+      <p><code>fn main()</code> is where execution starts. On line 2, <code>let</code> gives the name <code>x</code> to the value <code>1</code>. The type after <code>:</code> is <code>u32</code>, the same unsigned 32-bit integer you used for a guess. <code>mut</code> permits later writes to this binding.</p>`,
+    prompt:"What if you edit only line 2?",
+    options:[
+      ["let x: u32 = 1;", "Compiles · outer x starts at 1", "Bindings are immutable by default. This program only reads the outer binding, so it needs no permission to change it."],
+      ["let x: u32 = -1;", "Compile error · no output", "An unsigned integer can hold zero and positive values up to 4,294,967,295. A negative value needs a signed type such as <code>i32</code>."]
+    ],
+    diagram:scopes("1 · visible","not declared yet","outer")+"<p>Select a line to see which binding it uses.</p>",
+    detail:["How can I run these examples?",`From the chapter folder, run <code>cargo run --manifest-path shadowing/Cargo.toml</code>. For the second project use <code>cargo run --manifest-path invalid_array_element_access/Cargo.toml</code>. Both use Rust edition 2024 with no external dependencies. The other two examples are teaching programs embedded in this page.`]
+  },
+  {
+    file:"shadowing", lines:[3,4], title:"Read the right side first",
+    intro:`<p>In <a href="../02_programming_a_guessing_game/index.html#walkthrough">Chapter 02, step 6</a>, a second <code>let guess</code> took you from text to a number. Here a fresh <code>let</code> also hides an earlier name. This time both values have the same type.</p>
+      <p>The opening <code>{</code> starts an inner scope. In <code>let mut x = x;</code>, the right-hand <code>x</code> still means the outer 1. Rust copies that integer into a new binding. From here to the matching <code>}</code>, the inner name shadows the outer one.</p>`,
+    diagram:scopes("1 · hidden","1 · visible","inner"),
+    prompt:"What would a print just after line 4 read?",
+    options:[
+      ["As written","1 · inner x","The new binding starts with a copy of the same value."],
+      ["let mut x = x + 5;","6 · inner x","Rust evaluates <code>1 + 5</code> before the new name becomes visible. The outer binding still holds 1."]
+    ],
+    detail:["Can a new binding change type?",`Yes. In <code>let x = "42"; let x = x.len();</code> the second <code>x</code> is a byte count of type <code>usize</code>. Assigning that number to the original string binding would fail even with <code>mut</code>. Brown’s <a href="https://rust-book.cs.brown.edu/ch03-01-variables-and-mutability.html#shadowing">shadowing example</a> creates a new number inside the block. Your version starts with an equal copy and changes it on the next line.`]
+  },
+  {
+    file:"shadowing", lines:[5,5], title:"Add two to the visible binding",
+    intro:`<p><code>x += 2;</code> reads the current integer, adds two and writes the sum back to that same binding. For this integer it has the effect of <code>x = x + 2;</code>. There’s no new <code>let</code> on this line.</p>
+      <p>Predict which edit makes the compiler reject the write. Keep the rest of the file unchanged.</p>`,
+    diagram:scopes("1 · hidden","1 + 2 · visible","inner"),
+    prompt:"Which mut matters?",
+    options:[
+      ["Remove outer mut","Compiles · inner x becomes 3","The inner binding has its own permission to change."],
+      ["Remove inner mut","Compile error · E0384","Line 4 now binds an immutable <code>x</code>. Rust rejects the write on line 5 before anything runs."],
+      ["Delete line 4","Compiles · outer x becomes 3","The block alone creates no new <code>x</code>. The write reaches the mutable variable from line 2."]
+    ],
+    detail:["Why does Rust warn about an unused value?",`Your original code changes the inner integer but never reads the result. A warning still allows execution. Add a temporary <code>println!("{x}");</code> just before the inner block ends to observe the change.`]
+  },
+  {
+    file:"shadowing", lines:[6,8], title:"Leave the inner scope",
+    intro:`<p>Line 6 closes the inner block. Its <code>x</code> goes out of scope. Rust looks up the name again at line 7. Which binding is visible there?</p>
+      <p><code>println!</code> is a macro. The <code>{x}</code> inside the quotes inserts the value visible at that line, followed by a newline. The final brace ends <code>main</code>.</p>`,
+    diagram:scopes("visible again","out of scope","outer"),
+    prompt:"Predict the output, then check it",
+    options:[
+      ["Original file","1","Only the inner copy became 3. The outer variable held 1 the whole time."],
+      ["Print in both scopes","3\n1","Insert the same print after line 5 and keep line 7. The two prints see different bindings."],
+      ["Delete line 4","3","With just one mutable binding, the addition updates the value you print."]
+    ],
+    detail:["Why doesn’t the 3 replace the 1?",`The inner <code>let</code> created a separate variable. Closing a block never copies that variable back into the outer one. Test these variants in the <a href="#playground">playground</a> under “Inner binding”.`]
+  },
+  {
+    file:"scalars", lines:[1,1], title:"Name a constant",
+    intro:`<p>This teaching example fills in the parts of Brown’s lesson that don’t have their own Cargo project. Read the first line as “two hours expressed in minutes.”</p>
+      <p><code>const</code> declares a constant. Write its type explicitly after the colon and give it a value Rust can evaluate at compile time. The <code>*</code> multiplies. Uppercase words separated by underscores are the usual naming style.</p>`,
+    diagram:"<h3>Before main runs</h3><p><code>2 hours × 60 minutes per hour</code></p><p>The compiler can evaluate both operands without any user input.</p>",
+    prompt:"Which declaration works here?",
+    options:[
+      ["As written","MINUTES = 120","A constant can live outside <code>main</code>. Every use here gets the value 120."],
+      ["Omit : u32","Compile error · missing type","A local <code>let</code> can often rely on inference. A constant declaration requires its type."],
+      ["const mut","Compile error · invalid declaration","A constant cannot be mutable. Use a local <code>let mut</code> for a value that changes."]
+    ],
+    detail:["Is an immutable let the same thing?",`An immutable local can be initialized at runtime, for example with a number parsed from a line you typed. A constant cannot depend on that input. <code>const</code>, <code>let</code> and <code>mut</code> are keywords with special meaning in Rust.`]
+  },
+  {
+    file:"scalars", lines:[3,5], title:"Choose the kind of division",
+    intro:`<p>A <strong>scalar</strong> represents one value. Two scalar families are integers and floating-point numbers. Rust infers types from context. With no other constraints these whole numbers default to <code>i32</code> and the decimals to <code>f64</code>. Use <code>f32</code> for a smaller, less precise float.</p>
+      <p>Both lines divide with <code>/</code>. Integers discard the fractional part toward zero. The other arithmetic operators include <code>+</code>, <code>-</code>, <code>*</code> and <code>%</code> for the remainder.</p>`,
+    diagram:"<h3>Two representations of seven</h3><p><code>7</code> &nbsp; → &nbsp; i32 · signed integer</p><p><code>7.0</code> → &nbsp; f64 · floating point</p>",
+    prompt:"Predict the value and type",
+    options:[
+      ["7 / 2","3 · i32","Two fits three times with one left over."],
+      ["7.0 / 2.0","3.5 · f64","Both operands are floating point, so this result keeps the half."],
+      ["-7 / 2","-3 · i32","Truncating toward zero removes the negative half too."],
+      ["7 / 2.0","Compile error · incompatible operands","Rust doesn’t automatically convert this integer to a float for division."]
+    ],
+    detail:["How do integer sizes and overflow work?",`<p><code>i</code> means signed and <code>u</code> unsigned. Sizes include 8, 16, 32, 64 and 128 bits. <code>isize</code> and <code>usize</code> follow the target’s pointer width. <code>u8</code> holds 0 through 255 and <code>i8</code> holds −128 through 127.</p>
+      <p><code>255</code>, <code>0xff</code>, <code>0o377</code> and <code>0b1111_1111</code> spell the same number in decimal, hexadecimal, octal and binary. Underscores aid reading. <code>b'A'</code> is the byte 65.</p>
+      <p>Adding 1 to a runtime <code>u8</code> of 255 overflows. Default Cargo debug builds panic. Default release builds wrap to 0. The compiler can reject an obvious constant overflow earlier. To choose explicitly, <code>255u8.checked_add(1)</code> gives <code>None</code>, <code>wrapping_add</code> gives 0, <code>saturating_add</code> gives 255 and <code>overflowing_add</code> gives the pair <code>(0, true)</code>.</p>`]
+  },
+  {
+    file:"scalars", lines:[6,9], title:"Test a condition and print a symbol",
+    intro:`<p><code>7 % 2</code> computes the remainder. <code>==</code> asks whether it equals 1. The answer has type <code>bool</code>, with two possible values, <code>true</code> and <code>false</code>. The single <code>=</code> binds that answer to <code>odd</code>.</p>
+      <p><code>'★'</code> in single quotes is a <code>char</code>, one Unicode scalar value. The last line before the closing brace prints five values in the order named.</p>`,
+    diagram:"<h3>Four scalar families</h3><p><code>whole</code> · integer &nbsp; / &nbsp; <code>fraction</code> · float</p><p><code>odd</code> · Boolean &nbsp; / &nbsp; <code>mark</code> · character</p>",
+    prompt:"What reaches the terminal?",
+    options:[
+      ["As written","★ 3 3.5 true 120","The remainder is 1, so the equality test succeeds."],
+      ["8 % 2 == 1","★ 3 3.5 false 120","Changing only line 6 makes the remainder 0. The other bindings keep their values."],
+      ['mark: char = "★"',"Compile error · expected char","Double quotes produce a string slice (<code>&amp;str</code>), even for one symbol."]
+    ],
+    detail:["Does every visible symbol fit in a char?",`A Rust <code>char</code> occupies four bytes. Some displayed symbols combine several Unicode scalar values, so they require a string.`]
+  },
+  {
+    file:"arrays", lines:[1,2], title:"A tuple holding two arrays",
+    intro:`<p>Back in your own code, <code>main</code> creates a <strong>tuple</strong>. The parentheses and comma group two fields into <code>t</code>. Each field can have its own type.</p>
+      <p>Inside the brackets, <code>[1; 2]</code> repeats 1 twice. <code>[3; 4]</code> repeats 3 four times. An <strong>array</strong> has a fixed length and a single element type. The lengths make these arrays different types.</p>`,
+    diagram:tuple,
+    prompt:"What does the punctuation change?",
+    options:[
+      ["[3; 4]","[3, 3, 3, 3] · [i32; 4]","In a value, the part before the semicolon is repeated. In a type, it names the element type. The length comes last in both."],
+      ["[3, 4]","[3, 4] · [i32; 2]","The comma lists individual values. There are two elements."],
+      ["[[1; 2], [3; 4]]","Compile error · different lengths","The outer square brackets demand a single element type. An array of two integers and one of four integers have different types."]
+    ],
+    detail:["What is the type of t?",`Rust infers <code>([i32; 2], [i32; 4])</code>. Tuples have a fixed number of fields. The empty tuple <code>()</code> is called unit. An array is also fixed in size, so it can hold a known number of elements together in memory.`]
+  },
+  {
+    file:"arrays", lines:[3,3], title:"Give each field a name",
+    intro:`<p>In Chapter 02 the pattern <code>Ok(num)</code> named a value inside a successful result. Here the pattern <code>(a, b)</code> names both fields in order. This is called <strong>destructuring</strong>.</p>
+      <p>Tuple fields count from zero. <code>t.0</code> selects the first array and <code>t.1</code> selects the second. The dot is followed by a fixed field number.</p>`,
+    diagram:tuple,
+    prompt:"Which array does each name hold?",
+    options:[
+      ["a","a = [1, 1]","The first name receives the entire first array."],
+      ["b","b = [3, 3, 3, 3]","The second name receives the entire second array. Rust warns that <code>b</code> is unused because line 4 accesses <code>t.1</code> directly."],
+      ["t.2","Compile error · no such field","This tuple has exactly two fields. Rust knows their positions and types before the program runs."]
+    ],
+    detail:["How can line 4 still use t?",`These arrays of integers implement <code>Copy</code>, so the bindings get independent copies. The original tuple remains usable. For a small experiment, <code>let mut p = (1, 2); p.1 += 3;</code> changes only the second field to 5.`]
+  },
+  {
+    file:"arrays", lines:[4,5], title:"Select a field, then an element",
+    intro:`<p><code>a[0]</code> picks the first integer of <code>a</code>. Read <code>t.1[0]</code> in two stages. First select field 1 of the tuple. Then take element 0 of that array. Add those integers before printing.</p>
+      <p>The empty <code>{}</code> in the format string takes the expression after the comma. The final brace ends the program. Despite the project name, both original indexes are valid.</p>`,
+    diagram:"<h3>Selected elements in your file</h3>"+cells("a",[1,1],0)+cells("t.1",[3,3,3,3],0),
+    prompt:"Predict the output of each expression",
+    options:[
+      ["a[0] + t.1[0]","1 + 3 → prints 4","Both highlighted elements are at index zero."],
+      ["a[1] + b[3]","1 + 3 → prints 4","Both accesses use the last valid position. Identical repeated values can hide a change of index."],
+      ["a[2] + t.1[0]","Compile error by default · no output","The compiler can prove that index 2 always exceeds the last valid index of 1. Its <code>unconditional_panic</code> lint rejects this literal access by default."]
+    ],
+    detail:["Why does Brown show a runtime panic?",`Brown reads the index from the keyboard. Rust can’t know that number when compiling. The next example uses the same idea with a five-element array and a shorter print statement. Your project has fixed indexes and reads no input.`]
+  },
+  {
+    file:"indexing", lines:[1,6], title:"Read an index as text",
+    intro:`<p>This teaching example adapts Brown’s <a href="https://rust-book.cs.brown.edu/ch03-02-data-types.html#invalid-array-element-access">Invalid Array Element Access</a>. It skips the prompt and prints just the selected value. Run it with one line of input.</p>
+      <p>As in the guessing game, <code>use std::io;</code> brings the input module into scope. Inside <code>main</code>, the array lists five integers. <code>String::new()</code> makes an empty buffer. <code>read_line(&amp;mut text)</code> borrows it to append the typed line.</p>`,
+    diagram:positions,
+    prompt:"Which input passes the read?",
+    options:[
+      ["4",'text = "4\\n"',"A successful read includes the newline from Enter. The buffer still contains text."],
+      ["abc",'text = "abc\\n"',"Letters are valid input for a string. The first <code>expect</code> only checks the read operation."]
+    ],
+    detail:["What does the first expect do?",`On success it yields the byte count, which the semicolon discards. On an input error it panics with the supplied message and error details. The playground assumes the read succeeds.`]
+  },
+  {
+    file:"indexing", lines:[7,7], title:"Parse an unsigned index",
+    intro:`<p><code>trim()</code> removes whitespace from the edges of the text you’re reading. <code>parse()</code> uses the annotation <code>i: usize</code> to decide which type to produce. An array position uses this unsigned, pointer-sized integer.</p>
+      <p>The game retried a bad guess using <code>match</code>. This example calls <code>expect</code> on the parse result. Can a number pass that check and still be out of bounds?</p>`,
+    diagram:positions,
+    prompt:"Where does parsing stop?",
+    options:[
+      [" 04 ","Ok(4) → i = 4","Trimming removes the spaces. Parsing decimal digits gives the integer 4."],
+      ["5","Ok(5) → i = 5","The number fits <code>usize</code>. Parsing knows nothing about the length of this array."],
+      ["-1","Err(…) → runtime panic","A negative value cannot be parsed as <code>usize</code>. The second <code>expect</code> panics before indexing."],
+      ["abc","Err(…) → runtime panic","These letters cannot form a decimal index. The array is never accessed."]
+    ],
+    detail:["Why give parse a target type?",`The same text could represent many types. If nothing else constrains the result, <code>let x = "4".parse().expect("Invalid number");</code> gives a type inference error. An annotation such as <code>let x: usize</code> resolves the ambiguity.`]
+  },
+  {
+    file:"indexing", lines:[8,10], title:"Invalid Array Element Access",
+    intro:`<p>Before reading <code>values[i]</code>, Rust checks that <code>i &lt; values.len()</code>. The array has five elements. Position zero counts as the first one.</p>
+      <p>Predict which inputs let the last <code>println!</code> run. If the check fails, the program panics before it can read outside the array or print a value. The closing brace marks the normal end of <code>main</code>.</p>`,
+    diagram:positions,
+    prompt:"Where is the boundary?",
+    options:[
+      ["4","4 < 5 → prints 5","Index 4 selects the fifth and last element."],
+      ["5","5 < 5 is false → runtime panic","The input is a number, but the index equals the length. There is no sixth element."],
+      ["10","10 < 5 is false → runtime panic","Brown’s example uses 10. Just like 5, it passes parsing and fails the bounds check."]
+    ],
+    detail:["When can Rust catch the error early?",`The literal <code>a[2]</code> from step 10 has a provably invalid index in a two-element array. Rust rejects that program by default. With typed input the index becomes known only while running. Bounds checks still protect array access in release builds.`]
+  }
+];
+
+function escapeText(s) {
+  return s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+}
+function highlight(line) {
+  const tokens = /"[^"]*"|'[^']*'|\b(?:fn|use|let|mut|const)\b|\b(?:[A-Z]\w*|u32|usize|bool|char)\b|\b\w+!?(?=\()|\b\d+\b|[&<>]/g;
+  return line.replace(tokens, word => {
+    const kind = /^["']/.test(word) ? "str" : /^[A-Z]|^(u32|usize|bool|char)$/.test(word) ? "ty" :
+      /^\d/.test(word) ? "num" : /^(fn|use|let|mut|const)$/.test(word) ? "kw" : "call";
+    return '<span class="'+kind+'">'+escapeText(word)+'</span>';
+  });
+}
+let current = 0, activeFile, codeRows, copyTimer;
+function loadFile(file) {
+  activeFile = file;
+  get("file").value = file;
+  get("path").textContent = paths[file];
+  clearTimeout(copyTimer);
+  get("copy").querySelector("span").textContent = "Copy code";
+  codeRows = get(file).textContent.trimEnd().split("\n").map((line, i) => {
+    const n = i + 1;
+    const step = lessons.findIndex(l => l.file === file && n >= l.lines[0] && n <= l.lines[1]);
+    const row = document.createElement(line ? "button" : "div");
+    row.dataset.n = n;
+    row.className = "line";
+    row.innerHTML = highlight(line) || " ";
+    if (line) {
+      row.setAttribute("aria-label", "Line "+n+", "+line.trim());
+      row.onclick = () => showLesson(step, null, false);
+    }
+    return row;
+  });
+  get("lines").replaceChildren(...codeRows);
+}
+get("file").onchange = e => showLesson(lessons.findIndex(l => l.file === e.target.value));
+lessons.forEach(({title}, i) => {
+  get("jump").add(new Option((i+1)+". "+title,i));
+  const tick = document.createElement("button");
+  tick.title = title;
+  tick.setAttribute("aria-label","Step "+(i+1)+". "+title);
+  tick.onclick = () => showLesson(i);
+  get("progress").append(tick);
+});
+function showLesson(i, option=null, scroll=true) {
+  const {file, diagram} = lessons[i];
+  if (file !== activeFile) loadFile(file);
+  get("diagram").innerHTML = diagram;
+  current = i;
+  const {title,lines:[a,b],intro,prompt,options,detail} = lessons[i];
+  get("step").textContent = "Step "+(i+1)+" of "+lessons.length;
+  get("jump").value = i;
+  Array.from(get("progress").children).forEach((el,j) => {
+    el.classList.toggle("filled", j<=i);
+    el.setAttribute("aria-current",j===i ? "step" : "false");
+  });
+  get("notes").innerHTML = "<h2>"+title+"</h2>"+intro+
+    (options ? '<div class="example"><h3>'+prompt+'</h3><div class="pills" id="options"></div><pre id="sample"></pre><p id="explain"></p></div>' : "")+
+    "<details><summary>"+detail[0]+"</summary><div style='margin-top:12px'>"+detail[1]+"</div></details>";
+  if (options) {
+    function choose(j) {
+      Array.from(get("options").children).forEach((el,k) => el.setAttribute("aria-pressed", k===j));
+      get("sample").textContent = options[j][1];
+      get("explain").innerHTML = options[j][2];
+    }
+    options.forEach(([label],j) => {
+      const item = document.createElement("button");
+      item.textContent = label;
+      item.onclick = () => choose(j);
+      get("options").append(item);
+    });
+    if (option !== null) choose(option);
+    else get("explain").textContent = "Make a prediction, then choose an example to check it.";
+  }
+  get("prev").disabled = i===0;
+  get("next").textContent = i===lessons.length-1 ? "Try indexing" : "Next step";
+  codeRows.forEach((row,j) => row.classList.toggle("on", j+1>=a && j+1<=b));
+  if (scroll) {
+    const editor = get("editor");
+    editor.scrollTop = codeRows[a-1].offsetTop - (editor.clientHeight - (codeRows[b-1].offsetTop-codeRows[a-1].offsetTop))/3;
+    editor.scrollLeft = 0;
+    if (get("walkthrough").getBoundingClientRect().top < 0) get("walkthrough").scrollIntoView();
+  }
+}
+get("jump").onchange = e => showLesson(Number(e.target.value));
+for (const link of document.querySelectorAll(".concepts button[data-step]")) {
+  link.onclick = () => {
+    showLesson(Number(link.dataset.step)-1, link.hasAttribute("data-option") ? Number(link.dataset.option) : null);
+    get("jump").focus({preventScroll:true});
+  };
+}
+get("prev").onclick = () => showLesson(current-1);
+get("next").onclick = () => {
+  if (current===lessons.length-1) {
+    get("experiment").value = "input";
+    prepare();
+    location.hash = "playground";
+  }
+  else showLesson(current+1);
+};
+get("copy").onclick = async () => {
+  clearTimeout(copyTimer);
+  const source = get(activeFile).textContent;
+  const label = get("copy").querySelector("span");
+  try {
+    await navigator.clipboard.writeText(source);
+    label.textContent = "Copied!";
+  } catch {
+    const area = document.createElement("textarea");
+    area.value = source;
+    area.style.position = "fixed";
+    area.style.top = "0";
+    document.body.append(area);
+    area.select();
+    label.textContent = document.execCommand("copy") ? "Copied!" : "Copy unavailable";
+    area.remove();
+    get("copy").focus();
+  }
+  copyTimer = setTimeout(() => label.textContent = "Copy code",1800);
+};
+
+// Each experiment shows a preview first. Only the submit button reveals the result.
+let variant;
+function prepare() {
+  const mode = get("experiment").value;
+  const typed = mode === "input" || mode === "local";
+  get("inputLabel").hidden = !typed;
+  const samples = mode === "scope" ? ["Original", "No inner let", "Immutable inner", "Print both"] :
+    mode === "literal" ? ["0","1","2"] : ["0","1","2","4","5","10","-1","abc"];
+  get("samples").replaceChildren();
+  samples.forEach((label,i) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    button.onclick = () => {
+      if (typed) get("index").value = label;
+      variant = i;
+      preview();
+    };
+    get("samples").append(button);
+  });
+  variant = 0;
+  preview();
+}
+function preview() {
+  const mode = get("experiment").value;
+  const scope = mode === "scope";
+  const fixed = mode === "literal";
+  const lesson = mode === "input";
+  const original = get("shadowing").textContent;
+  const inner = "        let mut x = x;\n";
+  const alternatives = [original, original.replace(inner,""), original.replace(inner,"        let x = x;\n"),
+    original.replace("x += 2;", 'x += 2;\n        println!("{x}");')];
+  get("preview").textContent = scope ? alternatives[variant].trimEnd() :
+    lesson ? get("indexing").textContent.trimEnd() :
+    get("arrays").textContent.replace("a[0]",fixed ? "a["+variant+"]" : "a[i]")
+      .replace("fn main() {", fixed ? "fn main() {" :
+        'use std::io;\n\nfn main() {\n  let mut text = String::new();\n  io::stdin().read_line(&mut text).expect("Read failed");\n  let i: usize = text.trim().parse().expect("Invalid index");').trimEnd();
+  Array.from(get("samples").children).forEach((button,i) => {
+    button.setAttribute("aria-pressed", scope || fixed ? variant === i : get("index").value === button.textContent);
+  });
+  get("trace").replaceChildren();
+  get("slots").innerHTML = scope ? "" : lesson ? cells("values",values) : cells("a",[1,1])+cells("t.1",[3,3,3,3],0);
+  get("terminal").textContent = "Predict the result, then trace the code.";
+  get("terminal").classList.remove("stopped");
+  get("review").hidden = true;
+}
+function stage(label, value) {
+  const item = document.createElement("li");
+  const code = document.createElement("code");
+  code.textContent = value;
+  item.append(label,code);
+  get("trace").append(item);
+}
+function finish(message, step, stopped=false) {
+  get("terminal").textContent = message;
+  get("terminal").classList.toggle("stopped",stopped);
+  get("review").hidden = false;
+  get("review").textContent = "Review step "+step;
+  get("review").onclick = () => review(step-1);
+}
+function traceScope() {
+  if (variant === 2) {
+    stage("Check the target of the write", "let x = x; → inner x is immutable");
+    stage("Reject the write before running", "x += 2; → E0384");
+    return finish("Compile error · no output",3,true);
+  }
+  stage("Enter the block","outer x = 1");
+  if (variant === 1) {
+    stage("Update the only binding","outer x = 1 + 2 → 3");
+    stage("Leave the block","outer x = 3");
+    return finish("Printed output\n3",3);
+  }
+  stage("Copy, then update the inner binding","inner x = 1 + 2 → 3");
+  if (variant === 3) stage("Print in the block","inner x → 3");
+  stage("Leave the block and print","outer x → 1");
+  finish(variant===3 ? "Printed output\n3\n1" : "Printed output\n1",4);
+}
+function traceIndex(mode) {
+  const fixed = mode === "literal";
+  const lesson = mode === "input";
+  const array = lesson ? values : [1,1];
+  const name = lesson ? "values" : "a";
+  let index = variant;
+  if (!fixed) {
+    const raw = get("index").value+"\n";
+    const trimmed = raw.replace(/^\p{White_Space}+|\p{White_Space}+$/gu, "");
+    stage("Read and trim", JSON.stringify(raw)+" → "+JSON.stringify(trimmed));
+    const digits = /^\+?[0-9]+$/.test(trimmed);
+    if (!digits || BigInt(trimmed) > 18446744073709551615n) {
+      const reason = !trimmed ? "empty input" : digits ? "too large for 64-bit usize" : "expected unsigned decimal digits";
+      stage("Parsing fails","Err(…) · "+reason);
+      stage("expect stops the program","No array access or print");
+      return finish("Runtime panic · invalid index text",12,true);
+    }
+    index = BigInt(trimmed);
+    stage("Parse as usize","Ok("+index+") → i = "+index);
+  }
+  const valid = index < array.length;
+  stage(fixed ? "Check the literal index at compile time" : "Check the bounds at runtime",
+    index+" < "+array.length+" → "+valid);
+  if (!valid) {
+    if (fixed) {
+      stage("The compiler can prove this access will fail","unconditional_panic · denied by default");
+      return finish("Compile error · no output",10,true);
+    }
+    stage("Stop before reading the element",name+" has indexes 0 through "+(array.length-1));
+    return finish("Runtime panic · index out of bounds\nLength "+array.length+", index "+index,13,true);
+  }
+  get("slots").innerHTML = cells(name,array,Number(index))+(lesson ? "" : cells("t.1",[3,3,3,3],0));
+  stage("Read the element", name+"["+index+"] → "+array[index]);
+  if (!lesson) stage("Add the first value of the second array", "1 + t.1[0] → 1 + 3 → 4");
+  finish("Printed output\n"+(lesson ? array[index] : 4),lesson ? 13 : 10);
+}
+get("trial").onsubmit = e => {
+  e.preventDefault();
+  preview();
+  const mode = get("experiment").value;
+  if (mode === "scope") traceScope();
+  else traceIndex(mode);
+};
+get("experiment").onchange = prepare;
+get("index").oninput = preview;
+
+const questions = [
+  ["In Chapter 02 a second let changed guess from text to a number. What does let mut x = x; do inside the block?",
+    ["It makes both names refer to the same storage.","It copies the outer integer into a new binding.","It resets the outer x to zero."],1,
+    "The right side reads the old x before the new binding hides it. The type can stay the same.",1],
+  ["Delete the inner let but keep both braces and the outer mut. What prints?",
+    ["3","1","Nothing. The compiler rejects it."],0,
+    "The braces alone don’t introduce another x. Adding 2 changes the outer 1 to 3.",2],
+  ["Which declaration can go above main?",
+    ["const LIMIT = 6;","const mut LIMIT: u32 = 6;","const LIMIT: u32 = 2 * 3;"],2,
+    "A constant requires a type and a compile-time value. It cannot be mutable.",4],
+  ["Which pair gives the results of -7 / 2 and 7 % 2?",
+    ["-4 and 1","-3 and 1","-3.5 and 0"],1,
+    "Integer division truncates toward zero. The remainder of 7 divided by 2 is 1.",5],
+  ["What happens with let mark: char = \"★\";?",
+    ["It compiles because there is one star.","The program panics when printing.","The compiler rejects the type."],2,
+    "Double quotes make a string slice. A char literal uses single quotes, as in '★'.",6],
+  ["In your tuple, what does t.1 contain?",
+    ["[3, 3, 3, 3]","[1, 1]","[3, 4]"],0,
+    "Field 1 is the second array. Its semicolon repeats 3 four times.",7],
+  ["After let (a, b) = t; what does a[1] + b[3] produce?",
+    ["A bounds panic","4","A compile error because b was unused"],1,
+    "These are the last valid indexes of the two arrays. The elements are 1 and 3.",9],
+  ["In the input example, what happens with -1?",
+    ["Indexing starts from the end.","The program retries like the game.","Parsing fails and expect panics."],2,
+    "A negative value cannot be parsed as usize. This code uses expect instead of retrying.",11],
+  ["The five-element program reads 5 successfully. What happens next?",
+    ["Parsing succeeds but indexing panics.","It prints 5.","It fails to compile."],0,
+    "The last valid index is 4. This 5 comes from input, so the failed bounds check happens at runtime.",12]
+];
+let q = 0, score = 0;
+function showQuestion() {
+  const done = q === questions.length;
+  get("count").textContent = done ? "Quiz complete" : "Question "+(q+1)+" of "+questions.length;
+  get("answers").replaceChildren();
+  get("feedback").textContent = "";
+  get("advance").disabled = !done;
+  get("revisit").textContent = done ? "Back to walkthrough" : "Review step";
+  if (done) {
+    get("question").textContent = score+" of "+q+" correct";
+    get("feedback").textContent = "In the playground, try the same index with two different array lengths. Which access succeeds?";
+    get("advance").textContent = "Try the playground";
+    return;
+  }
+  const [question, answers, correct, why] = questions[q];
+  get("question").textContent = question;
+  get("advance").textContent = q===questions.length-1 ? "See score" : "Next question";
+  answers.forEach((answer,i) => {
+    const button = document.createElement("button");
+    button.className = "choice";
+    button.textContent = answer;
+    button.onclick = () => {
+      if (i===correct) score++;
+      for (const option of get("answers").children) {
+        option.disabled = true;
+        option.style.opacity = "1";
+      }
+      button.setAttribute("aria-pressed","true");
+      if (i===correct) button.classList.add("correct");
+      get("feedback").textContent = (i===correct ? "Correct. " : "The answer is “"+answers[correct]+"”. ")+why;
+      get("advance").disabled = false;
+    };
+    get("answers").append(button);
+  });
+}
+get("advance").onclick = () => {
+  if (q===questions.length) location.hash = "playground";
+  else { q++; showQuestion(); }
+};
+get("restart").onclick = () => { q=score=0; showQuestion(); };
+get("revisit").onclick = () => review(questions[q]?.[4] ?? 0);
+
+const subtitles = {
+  walkthrough: get("subtitle").textContent,
+  playground: "Change a binding or an index. Predict the result, then trace it.",
+  quiz: "Check your understanding of the code, one question at a time."
+};
+function showSection() {
+  const hash = location.hash.slice(1);
+  const id = Object.hasOwn(subtitles,hash) ? hash : "walkthrough";
+  for (const key of Object.keys(subtitles)) get(key).hidden = key !== id;
+  for (const link of document.querySelectorAll("nav a")) {
+    if (link.hash === "#"+id) link.setAttribute("aria-current","page");
+    else link.removeAttribute("aria-current");
+  }
+  get("subtitle").textContent = subtitles[id];
+  window.scrollTo(0,0);
+}
+function review(step, option=null) {
+  location.hash = "walkthrough";
+  showSection();
+  showLesson(step,option);
+}
+for (const link of document.querySelectorAll("nav a")) {
+  link.onclick = event => {
+    if (location.hash === link.hash) {
+      event.preventDefault();
+      window.scrollTo(0,0);
+    }
+  };
+}
+window.addEventListener("hashchange",showSection);
+showLesson(0);
+prepare();
+showQuestion();
+showSection();
+</script>
+</body>
+</html>
